@@ -1,0 +1,404 @@
+/* ============================================================
+   auth-style.css — Shared styles for Login & Signup pages
+   Travel Explorer Authentication UI
+   ============================================================ */
+
+/* ---------- Google Fonts Import ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+/* ---------- CSS Variables ---------- */
+:root {
+  --gold:       #c9a84c;
+  --gold-light: #e8c97a;
+  --dark:       #1a1a2e;
+  --darker:     #0f0f1a;
+  --card-bg:    rgba(255, 255, 255, 0.06);
+  --border:     rgba(201, 168, 76, 0.25);
+  --text:       #f0ece0;
+  --muted:      rgba(240, 236, 224, 0.5);
+  --error:      #ff6b6b;
+  --success:    #51cf66;
+  --radius:     14px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ---------- Body & Background ---------- */
+body {
+  min-height: 100vh;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+
+  /* Deep travel-inspired gradient background */
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(100,149,237,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(30,30,60,0.8) 0%, transparent 80%),
+    var(--darker);
+}
+
+/* Subtle animated star-field effect */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,0.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 75%, rgba(255,255,255,0.35) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 40%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 95% 90%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 42% 88%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 8%,  rgba(255,255,255,0.35) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- Auth Card ---------- */
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 48px 44px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 0 0 1px rgba(201,168,76,0.08),
+    0 24px 64px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: cardIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Brand Logo / Header ---------- */
+.auth-brand {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.auth-brand .brand-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(201,168,76,0.6));
+}
+
+.auth-brand h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--gold-light);
+  letter-spacing: 0.5px;
+}
+
+.auth-brand p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 300;
+}
+
+/* ---------- Form Groups ---------- */
+.form-group {
+  margin-bottom: 18px;
+  position: relative;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+/* ---------- Inputs ---------- */
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: var(--transition);
+}
+
+.form-group input::placeholder {
+  color: rgba(240,236,224,0.25);
+}
+
+.form-group input:focus {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.06);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+}
+
+/* Input with icon (password toggle) */
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap input {
+  padding-right: 44px;
+}
+
+.toggle-pw {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+  line-height: 1;
+  transition: color var(--transition);
+}
+
+.toggle-pw:hover { color: var(--gold); }
+
+/* ---------- Validation States ---------- */
+.form-group input.valid {
+  border-color: var(--success);
+}
+.form-group input.invalid {
+  border-color: var(--error);
+}
+
+/* ---------- Field Error Message ---------- */
+.field-error {
+  font-size: 12px;
+  color: var(--error);
+  margin-top: 5px;
+  display: none;
+  animation: fadeInDown 0.2s ease both;
+}
+.field-error.show { display: block; }
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Password Strength Meter ---------- */
+.strength-meter {
+  margin-top: 10px;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.1);
+  transition: background 0.4s ease;
+}
+
+.strength-bar.weak   { background: var(--error); }
+.strength-bar.medium { background: var(--gold); }
+.strength-bar.strong { background: var(--success); }
+
+.strength-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+.strength-label.weak   { color: var(--error); }
+.strength-label.medium { color: var(--gold); }
+.strength-label.strong { color: var(--success); }
+
+/* ---------- Password Tips ---------- */
+.pw-tips {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: none; /* shown via JS when field is focused */
+}
+
+.pw-tips.visible { display: block; }
+
+.pw-tips ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pw-tips ul li {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 3px 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.3s;
+}
+
+.pw-tips ul li::before {
+  content: '✗';
+  color: var(--error);
+  font-weight: 700;
+  transition: color 0.3s;
+  min-width: 12px;
+}
+
+.pw-tips ul li.met { color: var(--text); }
+.pw-tips ul li.met::before { content: '✓'; color: var(--success); }
+
+/* ---------- Remember Me & Extras Row ---------- */
+.extras-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  font-size: 13px;
+}
+
+.checkbox-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.checkbox-wrap input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.forgot-link {
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color var(--transition);
+}
+.forgot-link:hover { color: var(--gold-light); text-decoration: underline; }
+
+/* ---------- Primary Button ---------- */
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--gold) 0%, #b8893a 100%);
+  color: #1a1200;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(201,168,76,0.45);
+}
+.btn-primary:hover::after { opacity: 1; }
+.btn-primary:active { transform: translateY(0); }
+
+/* ---------- Divider ---------- */
+.divider {
+  text-align: center;
+  margin: 24px 0;
+  position: relative;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: calc(50% - 24px);
+  height: 1px;
+  background: var(--border);
+}
+.divider::before { left: 0; }
+.divider::after  { right: 0; }
+
+/* ---------- Switch Link ---------- */
+.switch-link {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.switch-link a {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color var(--transition);
+}
+.switch-link a:hover { color: var(--gold-light); text-decoration: underline; }
+
+/* ---------- Global Alert Banner ---------- */
+.alert {
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 18px;
+  display: none;
+  animation: fadeInDown 0.25s ease both;
+}
+.alert.show { display: block; }
+.alert.error   { background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.4); color: #ff9f9f; }
+.alert.success { background: rgba(81,207,102,0.12); border: 1px solid rgba(81,207,102,0.35); color: #94e8a6; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+  .auth-card {
+    padding: 36px 24px;
+  }
+}
