@@ -1,0 +1,265 @@
+   <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travel Explorer</title>
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Times, fantasy;
+    }
+
+    body{
+      background:#f4f4f4;
+      color:#333;
+    }
+
+    /* NAVBAR */
+    nav{
+      background:#222;
+      padding:15px;
+      text-align:center;
+    }
+    nav a{
+      color:white;
+      margin:0 15px;
+      text-decoration:none;
+      font-weight:bold;
+    }
+
+    /* HERO SECTION */
+    .hero{
+      height:100vh;
+      background:url("travel.jpg") center/cover no-repeat;
+      color:black;
+      text-align:center;
+      padding-top:200px;
+    }
+    .hero h1{
+      font-size:50px;
+    }
+    .hero p{
+      font-size:20px;
+      margin:15px 0;
+    }
+    .btn{
+      padding:12px 25px;
+      background:#ff9800;
+      color:white;
+      text-decoration:none;
+      border-radius:25px;
+      display:inline-block;
+      margin-top:20px;
+    }
+
+    /* DESTINATIONS */
+    #destinations{
+      padding:50px;
+      text-align:center;
+    }
+    .cards{
+      display:flex;
+      justify-content:center;
+      gap:20px;
+      margin-top:30px;
+      flex-wrap:wrap;
+    }
+    .card{
+      width:250px;
+      background:white;
+      box-shadow:0 4px 8px #aaa;
+      transition:0.3s;
+    }
+    .card:hover{
+      transform:scale(1.05);
+    }
+    .card img{
+      width:100%;
+      height:180px;
+    }
+    .card h3{
+      margin:10px 0;
+    }
+
+    /* MODAL POPUP (CSS ONLY) */
+    #popup{
+      display:none;
+    }
+    .modal{
+      display:none;
+      position:fixed;
+      top:40%;
+      left:35%;
+      background:white;
+      padding:25px;
+      box-shadow:0 0 15px black;
+      width:300px;
+      text-align:center;
+    }
+    #popup:checked ~ .modal{
+      display:block;
+    }
+    .close{
+      display:inline-block;
+      margin-top:15px;
+      color:red;
+      cursor:pointer;
+    }
+
+    /* GALLERY */
+    #gallery{
+      padding:50px;
+      background:white;
+      text-align:center;
+    }
+    .gallery{
+      display:flex;
+      justify-content:center;
+      gap:20px;
+      margin-top:30px;
+      flex-wrap:wrap;
+    }
+    .img-box{
+      position:relative;
+      width:250px;
+    }
+    .img-box img{
+      width:100%;
+      height:180px;
+    }
+    .overlay{
+      position:absolute;
+      bottom:0;
+      background:rgba(0,0,0,0.6);
+      color:white;
+      width:100%;
+      text-align:center;
+      display:none;
+    }
+    .img-box:hover .overlay{
+      display:block;
+    }
+
+    /* CONTACT FORM */
+    #contact{
+      padding:50px;
+      text-align:center;
+    }
+    .form{
+      max-width:400px;
+      margin:auto;
+    }
+    .form input, .form textarea{
+      width:100%;
+      padding:10px;
+      margin:10px 0;
+    }
+    .form button{
+      padding:10px 20px;
+      background:#222;
+      color:white;
+      border:none;
+    }
+
+    /* FOOTER */
+    footer{
+      background:#222;
+      color:white;
+      text-align:center;
+      padding:15px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="#">Home</a>
+    <a href="#destinations">Destinations</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Explore The World</h1>
+    <p>Discover amazing places with us</p>
+    <a href="#destinations" class="btn">Explore Now</a>
+  </section>
+
+  <!-- DESTINATIONS -->
+  <section id="destinations">
+    <h2>Popular Destinations</h2>
+
+    <div class="cards">
+      <div class="card">
+        <img src="goa.jpg">
+        <h3>Goa</h3>
+        <p>Beach Paradise</p>
+      </div>
+
+      <div class="card">
+        <img src="paris.jpg">
+        <h3>Paris</h3>
+        <p>City of Love</p>
+      </div>
+
+      <div class="card">
+        <img src="bali.jpg">
+        <h3>Bali</h3>
+        <p>Tropical Beauty</p>
+      </div>
+    </div>
+
+    <br>
+    <input type="checkbox" id="popup">
+    <label for="popup" class="btn">View Details</label>
+
+    <div class="modal">
+      <p>This website showcases popular tourist destinations using pure HTML and CSS.</p>
+      <label for="popup" class="close">Close</label>
+    </div>
+
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <h2>Travel Gallery</h2>
+    <div class="gallery">
+      <div class="img-box">
+        <img src="img1.jpg">
+        <div class="overlay">Goa</div>
+      </div>
+      <div class="img-box">
+        <img src="img2.jpg">
+        <div class="overlay">Paris</div>
+      </div>
+      <div class="img-box">
+        <img src="img3.jpg">
+        <div class="overlay">Bali</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <form class="form">
+      <input type="text" placeholder="Name">
+      <input type="email" placeholder="Email">
+      <textarea placeholder="Message"></textarea>
+      <button>Submit</button>
+    </form>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Travel Explorer | UI Capstone Project</p>
+  </footer>
+
+</body>
+</html>
