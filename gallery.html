@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery — Travel Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-hero { padding:140px 48px 80px; text-align:center; position:relative; overflow:hidden; }
+    .page-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 80% at 50% 0%, rgba(201,168,76,0.07) 0%, transparent 70%); pointer-events:none; }
+    .page-hero .eyebrow { font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+    .page-hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(40px,6vw,72px); font-weight:300; margin-bottom:12px; }
+    .page-hero h1 em { font-style:italic; color:var(--gold-light); }
+    .page-hero p { font-size:15px; color:var(--muted); font-weight:300; }
+  </style>
+</head>
+<body>
+
+<div class="page-transition" id="page-transition"></div>
+
+<nav>
+  <a href="index.html" class="nav-brand"><span class="plane">✈️</span> Travel Explorer</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="destinations.html">Destinations</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <button class="nav-cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" style="display:none">0</span></button>
+    <a href="login.html" class="nav-login-btn" id="nav-login-btn">Sign In</a>
+    <button class="nav-logout-btn" id="nav-logout-btn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+  <button class="nav-toggle">☰</button>
+</nav>
+
+<div class="page-hero">
+  <div class="eyebrow reveal">✦ Visual Journey</div>
+  <h1 class="reveal">Travel <em>Gallery</em></h1>
+  <p class="reveal">A world of colour, culture, and wonder — through our lens.</p>
+</div>
+
+<section class="section" style="padding-top:0;">
+  <div class="section-narrow">
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand"><div class="logo">✈️ Travel Explorer</div><p>Curating extraordinary journeys since 2016.</p></div>
+    <div class="footer-col"><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact</a></div>
+    <div class="footer-col"><h4>Account</h4><a href="login.html">Sign In</a><a href="signup.html">Sign Up</a></div>
+    <div class="footer-col"><h4>Contact</h4><a>Mumbai, India</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 Travel Explorer</span><span>Made with ❤️ for wanderers</span></div>
+</footer>
+
+<div class="cart-overlay" id="cart-overlay"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-header"><h3>🛒 Your Cart</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row"><span class="cart-total-label">Total</span><span class="cart-total-amount">₹0</span></div>
+    <button class="btn-checkout" onclick="cartCheckout()">Proceed to Payment →</button>
+    <button class="btn-clear-cart" onclick="clearCart()">Clear Cart</button>
+  </div>
+</div>
+<div class="toast-container"></div>
+
+<script src="main.js"></script>
+<script>
+const GALLERY_PHOTOS = [
+  { src:'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=700&q=80', label:'Goa' },
+  { src:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=700&q=80', label:'Paris' },
+  { src:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=700&q=80', label:'Bali' },
+  { src:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=700&q=80', label:'Japan' },
+  { src:'https://images.unsplash.com/photo-1528127269322-539801943592?w=700&q=80', label:'Nepal' },
+  { src:'https://images.unsplash.com/photo-1528181304800-259b08848526?w=700&q=80', label:'Vietnam' },
+  { src:'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=700&q=80', label:'America' },
+  { src:'https://images.unsplash.com/photo-1538485399081-7c89759f4f1b?w=700&q=80', label:'South Korea' },
+  { src:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=700&q=80', label:'Dubai' },
+  { src:'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=700&q=80', label:'Maldives' },
+  { src:'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=700&q=80', label:'Singapore' },
+  { src:'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=700&q=80', label:'Thailand' },
+  { src:'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=700&q=80', label:'Switzerland' },
+  { src:'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=700&q=80', label:'London' },
+  { src:'https://images.unsplash.com/photo-1525874684015-58379d421a52?w=700&q=80', label:'Italy' },
+  { src:'https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=700&q=80', label:'Canada' },
+  { src:'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?w=700&q=80', label:'Australia' },
+  { src:'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=700&q=80', label:'Germany' },
+  { src:'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?w=700&q=80', label:'Turkey' },
+  { src:'https://images.unsplash.com/photo-1543783207-ec64e4d95325?w=700&q=80', label:'Spain' },
+];
+
+// Render masonry gallery
+const grid = document.getElementById('gallery-grid');
+GALLERY_PHOTOS.forEach((photo, i) => {
+  const div = document.createElement('div');
+  div.className = 'gallery-item reveal';
+  div.style.transitionDelay = (i * 0.04) + 's';
+  div.innerHTML = `
+    <img src="${photo.src}" alt="${photo.label}" loading="lazy">
+    <div class="gallery-item-label"><span>${photo.label}</span></div>
+  `;
+  div.addEventListener('click', () => openLightbox(photo.src, photo.label));
+  grid.appendChild(div);
+});
+observeReveal();
+
+// Lightbox
+function openLightbox(src, label) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox-caption').textContent = label;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>

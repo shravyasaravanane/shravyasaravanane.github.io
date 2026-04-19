@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Travel Explorer</title>
+
+  <!-- Shared auth styles -->
+  <link rel="stylesheet" href="auth-style.css">
+</head>
+<body>
+
+  <!-- =============================================
+       SIGNUP CARD
+  ============================================== -->
+  <div class="auth-card">
+
+    <!-- Brand header -->
+    <div class="auth-brand">
+      <span class="brand-icon">✈️</span>
+      <h1>Travel Explorer</h1>
+      <p>Create your account and start exploring</p>
+    </div>
+
+    <!-- Top alert banner (shown on error or success) -->
+    <div class="alert" id="signup-alert"></div>
+
+    <!-- ---- Signup Form ---- -->
+    <form id="signup-form" onsubmit="handleSignup(event)" novalidate>
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="fullname">Full Name</label>
+        <input
+          type="text"
+          id="fullname"
+          placeholder="e.g. Priya Sharma"
+          autocomplete="name"
+        >
+        <span class="field-error" id="fullname-error"></span>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+        >
+        <span class="field-error" id="email-error"></span>
+      </div>
+
+      <!-- Username -->
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="min. 4 characters"
+          autocomplete="username"
+        >
+        <span class="field-error" id="username-error"></span>
+      </div>
+
+      <!-- Password + strength meter -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="password"
+            placeholder="Create a strong password"
+            autocomplete="new-password"
+            oninput="updateStrengthMeter(this.value)"
+            onfocus="document.getElementById('pw-tips').classList.add('visible')"
+          >
+          <button
+            type="button"
+            class="toggle-pw"
+            id="toggle-pw-btn"
+            onclick="togglePassword('password','toggle-pw-btn')"
+            title="Show/hide password"
+          >👁</button>
+        </div>
+
+        <!-- Live strength bars -->
+        <div class="strength-meter">
+          <div class="strength-bars">
+            <div class="strength-bar" id="bar1"></div>
+            <div class="strength-bar" id="bar2"></div>
+            <div class="strength-bar" id="bar3"></div>
+          </div>
+          <span class="strength-label" id="strength-label"></span>
+        </div>
+
+        <!-- Password tips checklist -->
+        <div class="pw-tips" id="pw-tips">
+          <ul>
+            <li id="tip-length">Use at least 8 characters</li>
+            <li id="tip-upper">Add an uppercase letter (A–Z)</li>
+            <li id="tip-lower">Add a lowercase letter (a–z)</li>
+            <li id="tip-number">Add a number (0–9)</li>
+            <li id="tip-special">Add a special character (!@#$…)</li>
+          </ul>
+        </div>
+
+        <span class="field-error" id="password-error"></span>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label for="confirm">Confirm Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="confirm"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+          >
+          <button
+            type="button"
+            class="toggle-pw"
+            id="toggle-confirm-btn"
+            onclick="togglePassword('confirm','toggle-confirm-btn')"
+            title="Show/hide password"
+          >👁</button>
+        </div>
+        <span class="field-error" id="confirm-error"></span>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-primary">Create Account</button>
+
+    </form>
+
+    <div class="divider">or</div>
+
+    <!-- Switch to login -->
+    <p class="switch-link">
+      Already have an account? <a href="login.html">Sign in</a>
+    </p>
+
+  </div><!-- /.auth-card -->
+
+  <!-- Shared auth JS -->
+  <script src="auth-script.js"></script>
+
+</body>
+</html>

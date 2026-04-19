@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Travel Explorer</title>
+
+  <!-- Shared auth styles -->
+  <link rel="stylesheet" href="auth-style.css">
+</head>
+<body>
+
+  <!-- =============================================
+       LOGIN CARD
+  ============================================== -->
+  <div class="auth-card">
+
+    <!-- Brand header -->
+    <div class="auth-brand">
+      <span class="brand-icon">✈️</span>
+      <h1>Welcome Back</h1>
+      <p>Sign in to continue your journey</p>
+    </div>
+
+    <!-- Top alert banner -->
+    <div class="alert" id="login-alert"></div>
+
+    <!-- ---- Login Form ---- -->
+    <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+
+      <!-- Email or Username -->
+      <div class="form-group">
+        <label for="identifier">Email or Username</label>
+        <input
+          type="text"
+          id="identifier"
+          placeholder="you@example.com or username"
+          autocomplete="username"
+        >
+        <span class="field-error" id="identifier-error"></span>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="login-password"
+            placeholder="Your password"
+            autocomplete="current-password"
+          >
+          <button
+            type="button"
+            class="toggle-pw"
+            id="toggle-login-pw"
+            onclick="togglePassword('login-password','toggle-login-pw')"
+            title="Show/hide password"
+          >👁</button>
+        </div>
+        <span class="field-error" id="login-password-error"></span>
+      </div>
+
+      <!-- Remember Me + Forgot Password row -->
+      <div class="extras-row">
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="remember">
+          Remember me
+        </label>
+        <!-- Forgot password triggers a JS prompt simulation -->
+        <a href="#" class="forgot-link" onclick="forgotPassword(); return false;">
+          Forgot password?
+        </a>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-primary">Sign In</button>
+
+    </form>
+
+    <div class="divider">or</div>
+
+    <!-- Switch to signup -->
+    <p class="switch-link">
+      New here? <a href="signup.html">Create an account</a>
+    </p>
+
+  </div><!-- /.auth-card -->
+
+  <!-- Shared auth JS -->
+  <script src="auth-script.js"></script>
+
+  <script>
+    // On page load: auto-fill identifier if "Remember Me" was used before
+    autoFillRemember();
+  </script>
+
+</body>
+</html>

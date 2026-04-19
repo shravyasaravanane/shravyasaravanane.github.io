@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment — Travel Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Secure badge */
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .secure-badge .dot { width:8px; height:8px; background:#51cf66; border-radius:50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(81,207,102,.4)} 50%{box-shadow:0 0 0 6px rgba(81,207,102,0)} }
+
+    /* Card number preview */
+    .card-preview {
+      background: linear-gradient(135deg, #1a1a2e, #2d2d4e);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-preview::before {
+      content:'';
+      position:absolute;
+      top:-30px; right:-30px;
+      width:120px; height:120px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+    }
+    .card-chip { font-size:28px; margin-bottom:12px; }
+    .card-number-display {
+      font-family: 'Courier New', monospace;
+      font-size: 18px;
+      letter-spacing: 3px;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .card-bottom { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+    .card-holder-display { font-size:14px; font-weight:600; color:var(--text); text-transform:uppercase; }
+
+    /* Step indicator */
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+      font-size: 12px;
+    }
+    .step { display:flex; align-items:center; gap:6px; color:var(--muted); }
+    .step.active { color:var(--gold-light); }
+    .step .dot { width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; }
+    .step.active .dot { background:var(--gold); border-color:var(--gold); color:#1a1200; }
+    .step.done .dot { background:#51cf66; border-color:#51cf66; color:white; }
+    .step-line { flex:1; height:1px; background:var(--card-border); }
+
+    /* Success screen */
+    .success-screen {
+      text-align: center;
+      padding: 60px 40px;
+      display: none;
+    }
+    .success-screen.show { display: block; }
+    .success-icon { font-size: 72px; margin-bottom: 24px; animation: bounceIn 0.6s var(--ease) both; }
+    @keyframes bounceIn { 0%{transform:scale(0)} 60%{transform:scale(1.15)} 100%{transform:scale(1)} }
+    .success-screen h2 { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:300; margin-bottom:12px; }
+    .success-screen p { color:var(--muted); font-size:14px; margin-bottom:32px; line-height:1.7; }
+    .booking-ref {
+      display:inline-block;
+      background:var(--gold-pale);
+      border:1px solid var(--card-border);
+      border-radius:8px;
+      padding:10px 24px;
+      font-family:'Courier New',monospace;
+      font-size:18px;
+      color:var(--gold-light);
+      letter-spacing:2px;
+      margin-bottom:32px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-transition" id="page-transition"></div>
+
+<nav>
+  <a href="index.html" class="nav-brand"><span class="plane">✈️</span> Travel Explorer</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="destinations.html">Destinations</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <button class="nav-cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" style="display:none">0</span></button>
+    <a href="login.html" class="nav-login-btn" id="nav-login-btn">Sign In</a>
+    <button class="nav-logout-btn" id="nav-logout-btn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+  <button class="nav-toggle">☰</button>
+</nav>
+
+<!-- ══════════════════════════════
+     PAYMENT LAYOUT
+══════════════════════════════ -->
+<div class="payment-layout" id="payment-layout">
+
+  <!-- Left: Order Summary -->
+  <div class="payment-summary">
+    <h3>Order Summary</h3>
+    <div id="summary-content">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <!-- Right: Payment Form -->
+  <div class="payment-form-box" id="payment-form-box">
+
+    <!-- Step indicator -->
+    <div class="steps">
+      <div class="step done" id="step1"><div class="dot">✓</div> Cart</div>
+      <div class="step-line"></div>
+      <div class="step active" id="step2"><div class="dot">2</div> Payment</div>
+      <div class="step-line"></div>
+      <div class="step" id="step3"><div class="dot">3</div> Confirmed</div>
+    </div>
+
+    <h3>Secure Payment</h3>
+    <div class="secure-badge"><span class="dot"></span> SSL Encrypted · 256-bit Security</div>
+
+    <!-- Payment method tabs -->
+    <div class="pay-methods">
+      <button class="pay-method-btn active" onclick="setMethod('card',this)">💳 Card</button>
+      <button class="pay-method-btn" onclick="setMethod('upi',this)">📱 UPI</button>
+      <button class="pay-method-btn" onclick="setMethod('netbank',this)">🏦 Net Banking</button>
+      <button class="pay-method-btn" onclick="setMethod('wallet',this)">👛 Wallet</button>
+    </div>
+
+    <!-- Card Form -->
+    <div id="method-card">
+      <!-- Visual card preview -->
+      <div class="card-preview">
+        <div class="card-chip">💳</div>
+        <div class="card-number-display" id="card-num-preview">•••• •••• •••• ••••</div>
+        <div class="card-bottom">
+          <div>
+            <div style="margin-bottom:4px; font-size:10px; letter-spacing:1px;">CARD HOLDER</div>
+            <div class="card-holder-display" id="card-name-preview">Your Name</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="margin-bottom:4px; font-size:10px; letter-spacing:1px;">EXPIRES</div>
+            <div id="card-exp-preview" style="font-size:14px; color:var(--text);">MM/YY</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Card Holder Name</label>
+        <input type="text" id="card-name" placeholder="As on card" oninput="document.getElementById('card-name-preview').textContent = this.value || 'Your Name'">
+      </div>
+      <div class="form-group">
+        <label>Card Number</label>
+        <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19"
+          oninput="formatCardNumber(this)">
+      </div>
+      <div class="card-row">
+        <div class="form-group">
+          <label>Expiry Date</label>
+          <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5"
+            oninput="formatExpiry(this)">
+        </div>
+        <div class="form-group">
+          <label>CVV</label>
+          <input type="password" id="card-cvv" placeholder="•••" maxlength="3">
+        </div>
+      </div>
+    </div>
+
+    <!-- UPI Form -->
+    <div id="method-upi" style="display:none;">
+      <div class="form-group">
+        <label>UPI ID</label>
+        <input type="text" id="upi-id" placeholder="yourname@upi">
+      </div>
+    </div>
+
+    <!-- Net Banking -->
+    <div id="method-netbank" style="display:none;">
+      <div class="form-group">
+        <label>Select Bank</label>
+        <select>
+          <option>State Bank of India</option>
+          <option>HDFC Bank</option>
+          <option>ICICI Bank</option>
+          <option>Axis Bank</option>
+          <option>Kotak Mahindra Bank</option>
+          <option>Punjab National Bank</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Wallet -->
+    <div id="method-wallet" style="display:none;">
+      <div class="form-group">
+        <label>Select Wallet</label>
+        <select>
+          <option>Paytm</option>
+          <option>PhonePe</option>
+          <option>Amazon Pay</option>
+          <option>Mobikwik</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-gold" style="width:100%; justify-content:center; border-radius:var(--radius-sm); border:none;" id="pay-btn" onclick="processPayment()">
+      Pay Now →
+    </button>
+
+    <!-- Success screen (hidden until payment) -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">🎉</div>
+      <h2>Booking Confirmed!</h2>
+      <p>Your trip has been booked successfully.<br>A confirmation has been sent to your email.</p>
+      <div class="booking-ref" id="booking-ref">TE-000000</div>
+      <br>
+      <a href="destinations.html" class="btn-gold" style="display:inline-flex;">Explore More Destinations →</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- Cart Drawer -->
+<div class="cart-overlay" id="cart-overlay"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-header"><h3>🛒 Your Cart</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row"><span class="cart-total-label">Total</span><span class="cart-total-amount">₹0</span></div>
+    <button class="btn-checkout" onclick="cartCheckout()">Proceed to Payment →</button>
+    <button class="btn-clear-cart" onclick="clearCart()">Clear Cart</button>
+  </div>
+</div>
+<div class="toast-container"></div>
+
+<script src="main.js"></script>
+<script>
+/* ── Load checkout data ── */
+function loadSummary() {
+  let checkout;
+  try { checkout = JSON.parse(localStorage.getItem('te_checkout')); } catch(e) {}
+  if (!checkout || !checkout.items || checkout.items.length === 0) {
+    document.getElementById('summary-content').innerHTML = `
+      <p style="color:var(--muted); font-size:14px;">No items found. <a href="destinations.html" style="color:var(--gold);">Browse destinations →</a></p>`;
+    return;
+  }
+
+  const { items, total } = checkout;
+  let html = '';
+
+  items.forEach(item => {
+    html += `
+      <img class="summary-dest-img" src="${item.img}" alt="${item.name}">
+      <div class="summary-row"><span>Destination</span><span>${item.name}</span></div>
+      <div class="summary-row"><span>Duration</span><span>${item.days} Days / ${item.nights} Nights</span></div>
+      <div class="summary-row"><span>Hotel</span><span>${item.hotel}</span></div>
+      <div class="summary-row"><span>Meals</span><span>${item.meals}</span></div>
+      <div class="summary-row"><span>Transport</span><span>${item.transport}</span></div>
+      <div class="summary-row"><span>Package Price</span><span>₹${item.price.toLocaleString('en-IN')}</span></div>
+      ${items.length > 1 ? '<hr style="border:none; border-top:1px solid var(--card-border); margin:8px 0;">' : ''}
+    `;
+  });
+
+  if (items.length > 1) {
+    html += `<div class="summary-row" style="font-weight:600;"><span>Subtotal (${items.length} packages)</span><span></span></div>`;
+  }
+
+  html += `
+    <div class="summary-total">
+      <span>Total Amount</span>
+      <span>₹${total.toLocaleString('en-IN')}</span>
+    </div>`;
+
+  document.getElementById('summary-content').innerHTML = html;
+}
+
+/* ── Payment method tabs ── */
+let currentMethod = 'card';
+function setMethod(method, btn) {
+  currentMethod = method;
+  ['card','upi','netbank','wallet'].forEach(m => {
+    document.getElementById('method-' + m).style.display = m === method ? 'block' : 'none';
+  });
+  document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ── Card input formatting ── */
+function formatCardNumber(input) {
+  let v = input.value.replace(/\D/g, '').slice(0,16);
+  let formatted = v.match(/.{1,4}/g)?.join(' ') || v;
+  input.value = formatted;
+  // Update preview
+  let display = v.padEnd(16,'•').match(/.{1,4}/g)?.join(' ') || '•••• •••• •••• ••••';
+  document.getElementById('card-num-preview').textContent = display;
+}
+function formatExpiry(input) {
+  let v = input.value.replace(/\D/g,'').slice(0,4);
+  if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+  input.value = v;
+  document.getElementById('card-exp-preview').textContent = v || 'MM/YY';
+}
+
+/* ── Process payment ── */
+function processPayment() {
+  // Basic validation
+  if (currentMethod === 'card') {
+    const name = document.getElementById('card-name').value.trim();
+    const num  = document.getElementById('card-number').value.replace(/\s/g,'');
+    const exp  = document.getElementById('card-expiry').value;
+    const cvv  = document.getElementById('card-cvv').value;
+    if (!name || num.length < 16 || exp.length < 5 || cvv.length < 3) {
+      showToast('⚠️ Please fill in all card details', 'error');
+      return;
+    }
+  } else if (currentMethod === 'upi') {
+    const upi = document.getElementById('upi-id').value.trim();
+    if (!upi.includes('@')) { showToast('⚠️ Enter a valid UPI ID', 'error'); return; }
+  }
+
+  // Simulate processing
+  const btn = document.getElementById('pay-btn');
+  btn.textContent = '⏳ Processing…';
+  btn.disabled = true;
+  btn.style.opacity = '0.7';
+
+  setTimeout(() => {
+    // Generate booking ref
+    const ref = 'TE-' + Math.random().toString(36).slice(2,8).toUpperCase();
+    document.getElementById('booking-ref').textContent = ref;
+
+    // Hide form, show success
+    document.getElementById('method-' + currentMethod).style.display = 'none';
+    btn.style.display = 'none';
+    document.querySelectorAll('.pay-method-btn, .steps, .secure-badge, h3, .card-preview').forEach(el => el.style.display = 'none');
+    document.querySelector('.payment-form-box h3').style.display = 'none';
+
+    document.getElementById('success-screen').classList.add('show');
+
+    // Update step indicator
+    document.getElementById('step2').className = 'step done';
+    document.getElementById('step2').querySelector('.dot').textContent = '✓';
+    document.getElementById('step3').className = 'step active';
+    document.getElementById('step3').querySelector('.dot').textContent = '3';
+
+    // Clear cart
+    localStorage.removeItem('te_cart');
+    localStorage.removeItem('te_checkout');
+    cart = [];
+    updateCartUI();
+
+    showToast('🎉 Payment successful! Booking confirmed.', 'success');
+  }, 2000);
+}
+
+loadSummary();
+</script>
+</body>
+</html>
